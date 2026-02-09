@@ -8,7 +8,9 @@
 const CACHE_DURATION_MINUTES = 5;
 const DEBOUNCE_DELAY_MS = 250;
 const API_TIMEOUT_MS = 5000;
-const DEFAULT_API_ENDPOINT = 'http://localhost:3000/api';
+// Production backend URL — update this after your first `vercel deploy`
+const PRODUCTION_API_URL = 'https://replysupport.vercel.app/api';
+const DEFAULT_API_ENDPOINT = PRODUCTION_API_URL;
 
 const log = (...args) => console.log('ReplySupport:', ...args);
 const warn = (...args) => console.warn('ReplySupport:', ...args);
@@ -1278,12 +1280,12 @@ const injectUI = (abortController) => {
   aaTitle.textContent = 'All Actions';
   const toggleAllBtn = document.createElement('button');
   toggleAllBtn.className = 'rs-toggle-actions-btn';
-  toggleAllBtn.dataset.expanded = 'false';
-  toggleAllBtn.textContent = 'Show All';
+  toggleAllBtn.dataset.expanded = 'true';
+  toggleAllBtn.textContent = 'Hide All';
   aaHeader.appendChild(aaTitle);
   aaHeader.appendChild(toggleAllBtn);
   const aaContent = document.createElement('div');
-  aaContent.className = 'rs-all-actions-content replysupport-hidden';
+  aaContent.className = 'rs-all-actions-content';
   allActionsSection.appendChild(aaHeader);
   allActionsSection.appendChild(aaContent);
 
@@ -1307,12 +1309,48 @@ const injectUI = (abortController) => {
   actionsContainer.id = 'replysupport-actions';
   actionsContainer.className = 'replysupport-actions';
 
-  contentDiv.appendChild(customerStatus);
-  contentDiv.appendChild(quickActionsSection);
-  contentDiv.appendChild(allActionsSection);
-  contentDiv.appendChild(statusBar);
-  contentDiv.appendChild(actionsContainer);
+  // Tab bar
+  const tabBar = document.createElement('div');
+  tabBar.className = 'rs-tab-bar';
+  const tabActions = document.createElement('button');
+  tabActions.className = 'rs-tab active';
+  tabActions.dataset.tab = 'actions';
+  tabActions.textContent = 'Actions';
+  const tabReply = document.createElement('button');
+  tabReply.className = 'rs-tab';
+  tabReply.dataset.tab = 'reply';
+  tabReply.textContent = 'Draft Reply';
+  tabBar.appendChild(tabActions);
+  tabBar.appendChild(tabReply);
+
+  // Tab panels
+  const panelActions = document.createElement('div');
+  panelActions.id = 'rs-panel-actions';
+  panelActions.className = 'rs-tab-panel';
+  panelActions.appendChild(customerStatus);
+  panelActions.appendChild(quickActionsSection);
+  panelActions.appendChild(allActionsSection);
+
+  const panelReply = document.createElement('div');
+  panelReply.id = 'rs-panel-reply';
+  panelReply.className = 'rs-tab-panel replysupport-hidden';
+  panelReply.appendChild(statusBar);
+  panelReply.appendChild(actionsContainer);
+
+  contentDiv.appendChild(tabBar);
+  contentDiv.appendChild(panelActions);
+  contentDiv.appendChild(panelReply);
   popover.appendChild(contentDiv);
+
+  // Tab switching
+  [tabActions, tabReply].forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabActions.classList.toggle('active', tab === tabActions);
+      tabReply.classList.toggle('active', tab === tabReply);
+      panelActions.classList.toggle('replysupport-hidden', tab !== tabActions);
+      panelReply.classList.toggle('replysupport-hidden', tab !== tabReply);
+    });
+  });
 
   // Approval section
   const approval = document.createElement('div');
@@ -1490,13 +1528,6 @@ const renderActionCategories = (customerData) => {
         { type: ACTION_UPDATE_PAYMENT, label: 'Update Payment', icon: '$', disabled: !hasCustomer },
         { type: ACTION_DOWNLOAD_INVOICE, label: 'Download Invoice', icon: '#', disabled: !hasCustomer },
         { type: ACTION_VIEW_BILLING, label: 'Billing History', icon: '#', disabled: !hasCustomer },
-      ],
-    },
-    [CAT_SUPPORT]: {
-      title: 'Support', icon: '?', actions: [
-        { type: ACTION_CONTACT_SUPPORT, label: 'Contact Support', icon: '>', disabled: false },
-        { type: ACTION_REPORT_ISSUE, label: 'Report Issue', icon: '!', disabled: false },
-        { type: ACTION_REQUEST_FEATURE, label: 'Request Feature', icon: '+', disabled: false },
       ],
     },
   };
