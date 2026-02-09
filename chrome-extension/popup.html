@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReplySupport</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      width: 340px;
+      min-height: 200px;
+      margin: 0;
+      padding: 0;
+      font-family: 'Google Sans', Roboto, Arial, sans-serif;
+      background: #f8f9fa;
+    }
+
+    .header {
+      background: #1a73e8;
+      color: white;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header h1 { margin: 0; font-size: 16px; font-weight: 500; }
+    .help-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .help-btn:hover { background: rgba(255,255,255,0.3); }
+
+    .help-tooltip {
+      display: none;
+      position: absolute;
+      top: 32px;
+      right: 0;
+      width: 260px;
+      background: #202124;
+      color: #e8eaed;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      text-align: left;
+      font-weight: 400;
+    }
+    .help-btn:hover .help-tooltip,
+    .help-btn:focus .help-tooltip { display: block; }
+
+    .content { padding: 12px 16px 16px; }
+
+    /* Onboarding checklist */
+    .onboarding {
+      background: #e8f0fe;
+      border: 1px solid #1a73e8;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .onboarding h3 { margin: 0 0 8px; font-size: 13px; color: #1a73e8; font-weight: 500; }
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 13px;
+      color: #3c4043;
+    }
+    .checklist-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .checklist-icon.done { background: #34a853; color: white; }
+    .checklist-icon.pending { background: #dadce0; color: #5f6368; }
+
+    /* Status */
+    .status {
+      background: #e8f0fe;
+      border: 1px solid #c2d7f4;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .status-text { font-size: 13px; color: #1a73e8; font-weight: 500; }
+    .status.error { background: #fce8e6; border-color: #f5c6c2; }
+    .status.error .status-text { color: #d93025; }
+    .status.success { background: #e6f4ea; border-color: #b7e1c4; }
+    .status.success .status-text { color: #137333; }
+
+    /* Backend URL section */
+    .section {
+      margin-bottom: 12px;
+    }
+    .section-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #5f6368;
+      margin-bottom: 4px;
+      display: block;
+    }
+    .url-row {
+      display: flex;
+      gap: 6px;
+    }
+    .url-input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #dadce0;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .url-input:focus { border-color: #1a73e8; }
+    .url-input.invalid { border-color: #d93025; }
+    .url-error {
+      font-size: 11px;
+      color: #d93025;
+      margin-top: 2px;
+      display: none;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s, opacity 0.2s;
+      font-family: inherit;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: #1a73e8; color: white; }
+    .btn-primary:hover:not(:disabled) { background: #1557b0; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-test { background: #f1f3f4; color: #3c4043; border: 1px solid #dadce0; }
+    .btn-test:hover:not(:disabled) { background: #e8eaed; }
+    .btn-success { background: #34a853; color: white; }
+    .btn-success:hover:not(:disabled) { background: #2d8f47; }
+    .btn-danger { background: #ea4335; color: white; }
+    .btn-danger:hover:not(:disabled) { background: #d33426; }
+    .btn-outline { background: transparent; color: #1a73e8; border: 1px solid #1a73e8; }
+    .btn-outline:hover:not(:disabled) { background: #e8f0fe; }
+    .btn-full { width: 100%; }
+
+    /* Stripe connection */
+    .stripe-section {
+      margin-bottom: 12px;
+    }
+    .stripe-connected {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #e6f4ea;
+      border: 1px solid #b7e1c4;
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .stripe-connected-info {
+      font-size: 13px;
+      color: #137333;
+      font-weight: 500;
+    }
+    .stripe-connected-id {
+      font-size: 11px;
+      color: #5f6368;
+      font-weight: 400;
+    }
+
+    /* Actions */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    /* Settings */
+    .settings {
+      padding-top: 12px;
+      border-top: 1px solid #dadce0;
+    }
+    .settings h3 { margin: 0 0 8px; font-size: 13px; color: #202124; font-weight: 500; }
+    .setting-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .setting-label { font-size: 12px; color: #5f6368; }
+    .toggle {
+      position: relative;
+      width: 36px;
+      height: 18px;
+      background: #dadce0;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .toggle.active { background: #1a73e8; }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    .toggle.active::after { transform: translateX(18px); }
+
+    /* Loading spinner */
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .spinner.dark {
+      border-color: rgba(0,0,0,0.1);
+      border-top-color: #1a73e8;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>ReplySupport</h1>
+    <button class="help-btn" id="help-btn" aria-label="Help">
+      ?
+      <div class="help-tooltip">
+        <strong>ReplySupport</strong> automates Gmail customer service.<br><br>
+        1. Set your backend URL below<br>
+        2. Connect your Stripe account<br>
+        3. Open Gmail to auto-detect customers<br><br>
+        Actions include refunds, plan changes, cancellations, and AI-powered draft replies.
+      </div>
+    </button>
+  </div>
+
+  <div class="content">
+    <!-- Onboarding checklist (shown on first use) -->
+    <div class="onboarding hidden" id="onboarding">
+      <h3>Get Started</h3>
+      <div class="checklist-item" id="check-url">
+        <span class="checklist-icon pending" id="check-url-icon">1</span>
+        <span>Set backend URL and test connection</span>
+      </div>
+      <div class="checklist-item" id="check-stripe">
+        <span class="checklist-icon pending" id="check-stripe-icon">2</span>
+        <span>Connect your Stripe account</span>
+      </div>
+      <div class="checklist-item" id="check-gmail">
+        <span class="checklist-icon pending" id="check-gmail-icon">3</span>
+        <span>Open Gmail to start using</span>
+      </div>
+    </div>
+
+    <!-- Status -->
+    <div class="status" id="status-box">
+      <div class="status-text" id="status">Loading...</div>
+    </div>
+
+    <!-- Backend URL -->
+    <div class="section">
+      <label class="section-label" for="backend-url">Backend URL</label>
+      <div class="url-row">
+        <input type="url" class="url-input" id="backend-url" placeholder="http://localhost:3000" />
+        <button class="btn btn-sm btn-test" id="test-btn">Test</button>
+        <button class="btn btn-sm btn-primary" id="save-url-btn">Save</button>
+      </div>
+      <div class="url-error" id="url-error">Invalid URL. Must start with http:// or https://</div>
+    </div>
+
+    <!-- Stripe Connection -->
+    <div class="stripe-section">
+      <!-- Not connected state -->
+      <div id="stripe-disconnected">
+        <button class="btn btn-primary btn-full" id="connect-stripe-btn">Connect Stripe Account</button>
+      </div>
+      <!-- Connected state -->
+      <div class="stripe-connected hidden" id="stripe-connected">
+        <div>
+          <div class="stripe-connected-info">Stripe Connected</div>
+          <div class="stripe-connected-id" id="stripe-user-id"></div>
+        </div>
+        <button class="btn btn-sm btn-danger" id="disconnect-btn">Disconnect</button>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button class="btn btn-outline" id="analyze-btn" disabled>Analyze Current Email</button>
+      <button class="btn btn-sm btn-test" id="settings-btn">Manage Confirmation Preferences</button>
+    </div>
+
+    <!-- Settings -->
+    <div class="settings">
+      <h3>Settings</h3>
+      <div class="setting-item">
+        <span class="setting-label">Auto-analyze emails</span>
+        <div class="toggle" id="auto-analyze-toggle" role="switch" aria-checked="false" tabindex="0"></div>
+      </div>
+      <div class="setting-item">
+        <span class="setting-label">Show notifications</span>
+        <div class="toggle active" id="notifications-toggle" role="switch" aria-checked="true" tabindex="0"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

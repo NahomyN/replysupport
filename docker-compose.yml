@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: replysupport-postgres
+    environment:
+      POSTGRES_DB: replysupport_dev
+      POSTGRES_USER: replysupport
+      POSTGRES_PASSWORD: replysupport_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U replysupport -d replysupport_dev"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: replysupport-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Web Application
+  web-app:
+    build:
+      context: ./web-app
+      dockerfile: Dockerfile
+    container_name: replysupport-web
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://replysupport:replysupport_password@postgres:5432/replysupport_dev
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./web-app:/app
+      - /app/node_modules
+    command: npm run dev
+
+  # Chrome Extension Development Server
+  extension-dev:
+    image: node:18-alpine
+    container_name: replysupport-extension-dev
+    working_dir: /app
+    volumes:
+      - ./chrome-extension:/app
+    command: sh -c "npm install && npm run dev"
+    ports:
+      - "3001:3001"
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  default:
+    name: replysupport-network

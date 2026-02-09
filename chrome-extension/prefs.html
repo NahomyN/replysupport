@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReplySupport Preferences</title>
+  <style>
+    body { font-family: Roboto, Arial, sans-serif; margin: 0; padding: 16px; background:#f8f9fa; }
+    h1 { font-size: 18px; margin: 0 0 12px 0; }
+    .card { background:#fff; border:1px solid #dadce0; border-radius:8px; padding:12px; }
+    .pref-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #eee; }
+    .pref-row:last-child { border-bottom:none; }
+    .btn { padding:6px 10px; border-radius:6px; border:1px solid #dadce0; cursor:pointer; background:#fff; }
+    .btn.primary { background:#1a73e8; color:#fff; border:none; }
+  </style>
+</head>
+<body>
+  <h1>Confirmation Preferences</h1>
+  <div class="card">
+    <div id="prefs-list"></div>
+    <div style="margin-top:12px; display:flex; gap:8px;">
+      <button class="btn" id="reset-selected">Reset Selected</button>
+      <button class="btn primary" id="reset-all">Reset All</button>
+    </div>
+  </div>
+  <script src="prefs.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,59 @@
+{
+  "manifest_version": 3,
+  "name": "ReplySupport - Customer Service Automation",
+  "version": "1.0.0",
+  "description": "Gmail/Workspace customer service automation with intelligent actions and human-in-the-loop approval",
+
+  "permissions": [
+    "storage",
+    "identity"
+  ],
+
+  "host_permissions": [
+    "https://mail.google.com/*",
+    "http://localhost:3000/*",
+    "https://localhost:3000/*",
+    "http://127.0.0.1:3000/*",
+    "https://*/*",
+    "http://*/*"
+  ],
+
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mail.google.com/*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_end"
+    }
+  ],
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "ReplySupport",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src https://connect.stripe.com http://localhost:3000 https://localhost:3000 http://127.0.0.1:3000 https://* http://*"
+  },
+
+  "web_accessible_resources": []
+}

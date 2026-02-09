@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gmail Test Page</title>
+    <style>
+        body {
+            font-family: 'Google Sans', Roboto, Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .email-container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .hP {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+        .yW span[email] {
+            color: #1a73e8;
+            text-decoration: none;
+        }
+        .a3s {
+            margin-top: 20px;
+            line-height: 1.5;
+        }
+        .test-email {
+            border: 2px solid #1a73e8;
+            background: #e3f2fd;
+        }
+    </style>
+</head>
+<body>
+    <h1>Gmail Test Page for ReplySupport Extension</h1>
+    
+    <div class="email-container test-email">
+        <div class="hP">Test Email from Customer with Active Subscription</div>
+        <div class="yW">
+            <span email="customer@example.com">Customer Name</span>
+        </div>
+        <div class="a3s">
+            <p>Hi there,</p>
+            <p>I need help with my subscription. I want to upgrade my plan from Basic to Pro. Can you help me with this?</p>
+            <p>Thanks,<br>Customer</p>
+        </div>
+    </div>
+    
+    <div class="email-container">
+        <div class="hP">Email from Customer with No Subscription</div>
+        <div class="yW">
+            <span email="newcustomer@example.com">New Customer</span>
+        </div>
+        <div class="a3s">
+            <p>Hi, I'm interested in your service but haven't subscribed yet. Can you tell me more about your plans?</p>
+        </div>
+    </div>
+    
+    <div class="email-container">
+        <div class="hP">Refund Request from Active Customer</div>
+        <div class="yW">
+            <span email="refund@example.com">Refund Customer</span>
+        </div>
+        <div class="a3s">
+            <p>I would like to request a refund for my recent purchase. The product doesn't work as expected.</p>
+        </div>
+    </div>
+    
+    <div class="email-container">
+        <div class="hP">Email without Customer Email</div>
+        <div class="yW">
+            <span email="">Internal Team</span>
+        </div>
+        <div class="a3s">
+            <p>This is an internal email without a customer email address for testing the no-customer scenario.</p>
+        </div>
+    </div>
+    
+    <script>
+        // Simulate Gmail's DOM structure
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Gmail test page loaded');
+            
+            // Add click handlers to simulate email selection
+            document.querySelectorAll('.email-container').forEach((container, index) => {
+                container.addEventListener('click', () => {
+                    // Remove previous selection
+                    document.querySelectorAll('.email-container').forEach(c => c.classList.remove('test-email'));
+                    // Add selection to clicked container
+                    container.classList.add('test-email');
+                    
+                    console.log('Email selected:', index);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

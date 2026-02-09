@@ -1,0 +1,72 @@
+{
+  "name": "replysupport",
+  "version": "1.0.0",
+  "description": "Gmail/Workspace customer service automation with intelligent actions and human-in-the-loop approval",
+  "private": true,
+  "workspaces": [
+    "web-app",
+    "chrome-extension"
+  ],
+  "scripts": {
+    "dev": "npm run dev:web",
+    "dev:web": "cd web-app && npm run dev",
+    "dev:extension": "cd chrome-extension && npm run dev",
+    "build": "npm run build:web && npm run build:extension",
+    "build:web": "cd web-app && npm run build",
+    "build:extension": "cd chrome-extension && npm run build",
+    "test": "npm run test:web",
+    "test:web": "cd web-app && npm run test",
+    "lint": "npm run lint:web && npm run lint:extension",
+    "lint:web": "cd web-app && npm run lint",
+    "lint:extension": "cd chrome-extension && npm run lint",
+    "type-check": "npm run type-check:web",
+    "type-check:web": "cd web-app && npm run type-check",
+    "clean": "npm run clean:web && npm run clean:extension",
+    "clean:web": "cd web-app && rm -rf .next node_modules",
+    "clean:extension": "cd chrome-extension && rm -rf dist node_modules",
+    "install:all": "npm install && cd web-app && npm install && cd ../chrome-extension && npm install",
+    "setup": "npm run install:all && npm run build",
+    "start": "npm run start:web",
+    "start:web": "cd web-app && npm run start"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0",
+    "prettier": "^3.0.0",
+    "eslint": "^8.0.0",
+    "husky": "^8.0.0",
+    "lint-staged": "^15.0.0"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "keywords": [
+    "customer-service",
+    "gmail",
+    "automation",
+    "stripe",
+    "chrome-extension",
+    "nextjs",
+    "redux"
+  ],
+  "author": "ReplySupport Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/replysupport.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/replysupport/issues"
+  },
+  "homepage": "https://replysupport.com"
+}
