@@ -6,12 +6,19 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-// Centralized CORS headers builder: allow explicit origins only
+// Chrome extensions make requests from chrome-extension://<id> origins.
+// These IDs are unpredictable when loaded unpacked, so we allow any
+// chrome-extension:// origin automatically rather than whitelisting specific IDs.
+const isChromeExtensionOrigin = (origin: string) =>
+  origin.startsWith('chrome-extension://')
+
+// Centralized CORS headers builder: allow explicit origins + Chrome extensions
 export function buildCorsHeaders(request: Request, methods = 'POST, OPTIONS') {
   try {
     const origin = (request.headers.get('origin') || '').trim()
     const allowed = (process.env.CORS_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean)
-    const allowOrigin = allowed.includes(origin) ? origin : ''
+    const isAllowed = allowed.includes(origin) || isChromeExtensionOrigin(origin)
+    const allowOrigin = isAllowed ? origin : ''
     const headers: Record<string, string> = {
       'Vary': 'Origin',
       'Access-Control-Allow-Headers': 'content-type, x-extension-id',

@@ -107,7 +107,7 @@ describe('CONFIG', () => {
     expect(CONFIG.CACHE_DURATION_MINUTES).toBe(5);
     expect(CONFIG.DEBOUNCE_DELAY_MS).toBe(250);
     expect(CONFIG.API_TIMEOUT_MS).toBe(5000);
-    expect(CONFIG.API_ENDPOINT).toBe('http://localhost:3000/api');
+    expect(CONFIG.API_ENDPOINT).toBe('https://replysupport.vercel.app/api');
   });
 });
 

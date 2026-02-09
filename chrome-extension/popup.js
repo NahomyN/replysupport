@@ -1,7 +1,9 @@
 // Popup script for ReplySupport Chrome Extension
 'use strict';
 
-const DEFAULT_API_ENDPOINT = 'http://localhost:3000/api';
+// Production backend URL — update this after your first `vercel deploy`
+const PRODUCTION_API_URL = 'https://replysupport.vercel.app/api';
+const DEFAULT_API_ENDPOINT = PRODUCTION_API_URL;
 
 const DEFAULT_SETTINGS = {
   apiEndpoint: DEFAULT_API_ENDPOINT,
@@ -285,7 +287,7 @@ const testConnection = async () => {
   const urlInput = $('backend-url');
   const testBtn = $('test-btn');
   const rawUrl = urlInput.value.trim();
-  const normalized = normalizeUrl(rawUrl || 'http://localhost:3000');
+  const normalized = normalizeUrl(rawUrl || PRODUCTION_API_URL.replace(/\/api$/, ''));
 
   if (!isValidBackendUrl(normalized)) {
     setStatus('Invalid URL for testing', 'error');

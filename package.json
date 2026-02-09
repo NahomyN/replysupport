@@ -27,7 +27,8 @@
     "install:all": "npm install && cd web-app && npm install && cd ../chrome-extension && npm install",
     "setup": "npm run install:all && npm run build",
     "start": "npm run start:web",
-    "start:web": "cd web-app && npm run start"
+    "start:web": "cd web-app && npm run start",
+    "package:extension": "node scripts/package-extension.js"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

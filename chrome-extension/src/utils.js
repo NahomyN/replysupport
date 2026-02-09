@@ -1,9 +1,12 @@
+// Production backend URL — update this after your first `vercel deploy`
+const PRODUCTION_API_URL = 'https://replysupport.vercel.app/api';
+
 // Configuration constants
 export const CONFIG = {
   CACHE_DURATION_MINUTES: 5,
   DEBOUNCE_DELAY_MS: 250,
   API_TIMEOUT_MS: 5000,
-  API_ENDPOINT: 'http://localhost:3000/api'
+  API_ENDPOINT: PRODUCTION_API_URL
 };
 
 // --- maintainability: tiny logger ---

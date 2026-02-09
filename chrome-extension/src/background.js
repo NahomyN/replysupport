@@ -1,5 +1,8 @@
 // Background script for ReplySupport Chrome Extension
 
+// Production backend URL — update this after your first `vercel deploy`
+const PRODUCTION_API_URL = 'https://replysupport.vercel.app/api';
+
 console.log('ReplySupport: Background script loaded');
 
 // Handle extension installation
@@ -10,7 +13,7 @@ chrome.runtime.onInstalled.addListener((details) => {
   chrome.storage.local.get(['settings'], (result) => {
     const existing = result.settings || {};
     const defaults = {
-      apiEndpoint: 'http://localhost:3000/api',
+      apiEndpoint: PRODUCTION_API_URL,
       autoAnalyze: true,
       showNotifications: true,
     };
@@ -92,7 +95,7 @@ async function handleActionExecution(actionType, emailContent) {
     const settings = await getSettings();
 
     // Call web app API
-    const endpoint = `${settings.apiEndpoint || 'http://localhost:3000/api'}/actions/execute`;
+    const endpoint = `${settings.apiEndpoint || PRODUCTION_API_URL}/actions/execute`;
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
@@ -125,7 +128,7 @@ async function handleActionExecution(actionType, emailContent) {
 
 async function handleGenerateDraft(payload) {
   const settings = await getSettings();
-  const endpoint = `${settings.apiEndpoint || 'http://localhost:3000/api'}/generate-draft`;
+  const endpoint = `${settings.apiEndpoint || PRODUCTION_API_URL}/generate-draft`;
   const res = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -138,7 +141,7 @@ async function handleGenerateDraft(payload) {
 
 async function handleLogApproval(payload) {
   const settings = await getSettings();
-  const endpoint = `${settings.apiEndpoint || 'http://localhost:3000/api'}/approvals/log`;
+  const endpoint = `${settings.apiEndpoint || PRODUCTION_API_URL}/approvals/log`;
   const res = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -161,7 +164,7 @@ function getSettings() {
 async function handleTelemetry(payload) {
   try {
     const settings = await getSettings();
-    const endpoint = `${settings.apiEndpoint || 'http://localhost:3000/api'}/approvals/log`;
+    const endpoint = `${settings.apiEndpoint || PRODUCTION_API_URL}/approvals/log`;
     const res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

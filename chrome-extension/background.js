@@ -1,7 +1,10 @@
 'use strict';
 
+// Production backend URL — update this after your first `vercel deploy`
+const PRODUCTION_API_URL = 'https://replysupport.vercel.app/api';
+
 const DEFAULT_SETTINGS = {
-  apiEndpoint: 'http://localhost:3000/api',
+  apiEndpoint: PRODUCTION_API_URL,
   autoAnalyze: true,
   showNotifications: true,
 };
